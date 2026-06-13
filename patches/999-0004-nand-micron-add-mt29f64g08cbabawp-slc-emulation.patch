@@ -1,0 +1,31 @@
+--- a/drivers/mtd/nand/raw/nand_micron.c
++++ b/drivers/mtd/nand/raw/nand_micron.c
+@@ -18,6 +18,9 @@
+ 
+ #include <linux/mtd/rawnand.h>
+ 
++extern const struct mtd_pairing_scheme dist6_pairing_scheme;
++
++
+ struct nand_onfi_vendor_micron {
+ 	u8 two_plane_read;
+ 	u8 read_cache;
+@@ -79,6 +82,18 @@
+ 	if (mtd->writesize == 2048)
+ 		chip->bbt_options |= NAND_BBT_SCAN2NDPAGE;
+ 
++	/*
++	 * Enable SLC-on-MLC emulation for Micron MT29F64G08CBABAWP.
++	 * This chip uses a dist6 page pairing scheme and requires hardware
++	 * scrambling. Detection is done via ONFI model name for reliability,
++	 * complementing the raw ID-byte check in nand_detect().
++	 */
++	if (chip->onfi_version &&
++	    !strncmp("MT29F64G08CBABAWP", chip->onfi_params.model, 17)) {
++		chip->options |= NAND_NEED_SCRAMBLING;
++		mtd_set_pairing_scheme(mtd, &dist6_pairing_scheme);
++	}
++
+ 	return 0;
+ }
+ 

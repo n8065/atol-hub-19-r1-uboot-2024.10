@@ -1,0 +1,6 @@
+# Boot script for SD-card. Executed via distro_bootcmd when boot.scr is found on FAT.
+# NAND boot uses bootcmd_nand set by misc_init_r() in board/sunxi/board.c.
+
+part uuid mmc 0:2 uuid
+setenv bootargs console=ttyS0,115200 earlyprintk root=PARTUUID=${uuid} rootwait
+fatload mmc 0:1 ${kernel_addr_r} uImage && bootm ${kernel_addr_r}

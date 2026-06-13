@@ -1,0 +1,34 @@
+--- a/drivers/mtd/nand/raw/nand_base.c
++++ b/drivers/mtd/nand/raw/nand_base.c
+@@ -4468,6 +4468,31 @@ int nand_detect(struct nand_chip *chip,
+
+ ident_done:
+
++	/* Enable slc-mode on TC58TEG5DCLTA00 to match upstream Linux */
++	if (id_data[0] == NAND_MFR_TOSHIBA && id_data[1] == 0xd7
++	    && id_data[2] == 0x84 && id_data[3] == 0x93
++	    && id_data[4] == 0x72 && id_data[5] == 0x51
++	    && id_data[6] == 0x08 && id_data[7] == 0x04) {
++		chip->options |= NAND_NEED_SCRAMBLING;
++		mtd_set_pairing_scheme(mtd, &dist3_pairing_scheme);
++	}
++
++	/* Enable slc-mode on H27UCG8T2ETR to match upstream Linux */
++	if (id_data[0] == NAND_MFR_HYNIX && id_data[1] == 0xde
++	    && id_data[2] == 0x14 && id_data[3] == 0xa7
++	    && id_data[4] == 0x42 && id_data[5] == 0x4a) {
++		chip->options |= NAND_NEED_SCRAMBLING;
++		mtd_set_pairing_scheme(mtd, &dist3_pairing_scheme);
++	}
++
++	/* Enable slc-mode on MT29F64G08CBABAWP to match upstream Linux */
++	if (id_data[0] == NAND_MFR_MICRON && id_data[1] == 0x64
++	    && id_data[2] == 0x44 && id_data[3] == 0x4b
++	    && id_data[4] == 0xa9 && id_data[5] == 0x00) {
++		chip->options |= NAND_NEED_SCRAMBLING;
++		mtd_set_pairing_scheme(mtd, &dist6_pairing_scheme);
++	}
++
+ 	if (chip->options & NAND_BUSWIDTH_AUTO) {
+ 		WARN_ON(chip->options & NAND_BUSWIDTH_16);
+ 		chip->options |= busw;

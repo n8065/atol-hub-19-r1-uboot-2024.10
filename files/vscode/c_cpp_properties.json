@@ -1,0 +1,18 @@
+{
+    "configurations": [
+        {
+            "name": "Linux",
+            "includePath": [
+                "${config:openwrt.root}/build_dir/${config:target.name}/u-boot-atol_hub-19-r1/u-boot-${config:u-boot.version}/include",
+                "${config:openwrt.root}/build_dir/${config:target.name}/u-boot-atol_hub-19-r1/u-boot-${config:u-boot.version}/arch/arm/include",
+                "${default}",
+                "."
+            ],
+            "defines": [
+                "${default}",
+                "__UBOOT__"
+            ]
+        }
+    ],
+    "version": 4
+}

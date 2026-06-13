@@ -1,0 +1,45 @@
+--- a/board/sunxi/board.c
++++ b/board/sunxi/board.c
+@@ -807,6 +807,7 @@ int misc_init_r(void)
+ 	env_set("fel_booted", NULL);
+ 	env_set("fel_scriptaddr", NULL);
+ 	env_set("mmc_bootdev", NULL);
++	env_set("nand_booted", NULL);
+
+ 	boot = sunxi_get_boot_device();
+ 	/* determine if we are running in FEL mode */
+@@ -818,6 +819,15 @@ int misc_init_r(void)
+ 		env_set("mmc_bootdev", "0");
+ 	} else if (boot == BOOT_DEVICE_MMC2) {
+ 		env_set("mmc_bootdev", "1");
++	} else if (boot == BOOT_DEVICE_NAND) {
++		env_set("nand_booted", "1");
++		env_set("bootcmd", "run bootcmd_nand");
++		if (!env_get("bootcmd_nand"))
++			env_set("bootcmd_nand", "nand read ${loadaddr} 0x1400000 0xc00000 && bootm ${loadaddr}");
++		if (!env_get("bootargs"))
++			env_set("bootargs", "console=ttyS0,115200 ubi.fm_autoconvert=1 ubi.mtd=6 ubi.block=0,rootfs root=/dev/ubiblock0_0 rootfstype=squashfs");
++		if (!env_get("boot_targets"))
++			env_set("boot_targets", "fel mmc0 nand scsi0 usb0 pxe dhcp");
+ 	}
+
+ 	/* Set fdtfile to match the FIT configuration chosen in SPL. */
+@@ -841,6 +851,18 @@ int board_late_init(void)
+ 	usb_ether_init();
+ #endif
+
++	// Check if the environment is valid.
++	// If not, create a default environment and save it to the persistent storage.
++	if (gd->flags & GD_FLG_ENV_DEFAULT) {
++		printf("WARNING: Saved environment not found or corrupted. "
++		       "Creating default environment partition...\n");
++		if (env_save() == 0) {
++			printf("Default environment saved successfully.\n");
++		} else {
++			printf("Failed to save default environment!\n");
++		}
++	}
++
+ 	return 0;
+ }
+
